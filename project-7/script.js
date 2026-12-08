@@ -268,7 +268,7 @@ function playNextCharacter() {
   let waitTime = 0;
 
   if (letterToNote[character.toLowerCase()]) {
-    playLetter(character);
+playLetter(character, false);
     waitTime = LETTER_TIME;
   } else if (character === "\n") {
     waitTime = LONG_REST;

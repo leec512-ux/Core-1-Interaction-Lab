@@ -1,0 +1,242 @@
+/* ===== 설정값 ===== */
+:root {
+  /* 배경과 종이 색상 */
+  --bg-color: #0b0a09;
+  --cover-color: #efe2c6;        /* 표지: 약간 짙은 크림 */
+  --cover-inner-color: #f2e7d1;  /* 표지 안쪽 */
+  --back-color: #e9dbbe;         /* 뒤판 */
+  --sheet-color: #fcf9f1;        /* 맨 위 종이: 밝은 아이보리 */
+  --sheet-color-2: #f7f2e6;
+  --sheet-color-3: #f0e9da;
+  --ink-color: #2c2a27;          /* 글씨 색 */
+
+  /* 종이 질감 강도 (0 ~ 1) */
+  --cover-grain: 0.26;
+  --sheet-grain: 0.12;
+
+  /* 다이어리가 열리는 속도 */
+  --open-duration: 1.8s;
+
+  /* 한 페이지 크기 (세로 = 가로 x 1.4) */
+  --page-w: min(40vw, 60vh);
+  --page-h: calc(var(--page-w) * 1.4);
+
+  /* 닫혔을 때 / 열렸을 때 다이어리의 가로 위치 */
+  --closed-x: -25%;
+  --open-x: 0%;
+}
+
+/* 작은 화면: 종이를 크게, 열린 뒤에도 오른쪽 종이를 가운데에 */
+@media (max-width: 720px) {
+  :root {
+    --page-w: min(86vw, 58vh);
+    --open-x: -25%;
+  }
+}
+
+
+/* ===== 기본 레이아웃 ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at center, #1a1815, var(--bg-color) 65%);
+  background-color: var(--bg-color);
+  overflow: hidden;
+}
+
+.svg-defs {
+  position: absolute;
+}
+
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 다이어리 전체 = 페이지 2장 너비, 화면 정중앙 */
+.diary {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--page-w) * 2);
+  height: var(--page-h);
+  margin-left: calc(var(--page-w) * -1);
+  margin-top: calc(var(--page-h) / -2);
+  perspective: calc(var(--page-w) * 5);
+  transform: translateX(var(--closed-x));
+}
+
+/* 뒤판, 종이, 표지는 모두 오른쪽 절반에 겹쳐 놓기 */
+.layer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  overflow: visible;
+}
+
+
+/* ===== 종이 색과 질감 ===== */
+.cover-color       { fill: var(--cover-color); }
+.cover-inner-color { fill: var(--cover-inner-color); }
+.back-color        { fill: var(--back-color); }
+.sheet-1           { fill: var(--sheet-color); }
+.sheet-2           { fill: var(--sheet-color-2); }
+.sheet-3           { fill: var(--sheet-color-3); }
+
+.cover-grain { opacity: var(--cover-grain); }
+.sheet-grain { opacity: var(--sheet-grain); }
+
+.back-folder {
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.6));
+}
+
+.sheets {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;  /* 장식이 클릭을 막지 않게 */
+}
+
+.paper-clip {
+  position: absolute;
+  top: -2%;
+  right: 17%;
+  width: 5%;
+  filter: drop-shadow(0.5px 1.5px 1px rgba(40, 30, 20, 0.35));
+  pointer-events: none;
+}
+
+
+/* ===== 일기 입력 영역 ===== */
+.diary-text {
+  position: absolute;
+  top: 12%;
+  left: 11%;
+  right: 9%;
+  bottom: 15%;  /* 아래는 버튼 자리 */
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  resize: none;
+
+  font-family: "plunct", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: clamp(15px, calc(var(--page-w) * 0.04), 21px);
+  line-height: 1.8;
+  color: var(--ink-color);
+  caret-color: var(--ink-color);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+
+/* ===== Play / Stop 버튼 ===== */
+.play-button {
+  position: absolute;
+  left: 11%;
+  bottom: 5.5%;
+  padding: 0.35em 1em;
+
+  font-family: "plunct", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: clamp(12px, calc(var(--page-w) * 0.027), 14px);
+  letter-spacing: 0.08em;
+  color: var(--ink-color);
+  opacity: 0.75;
+
+  background: transparent;
+  border: 1px solid rgba(44, 42, 39, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.play-button:hover,
+.play-button.is-playing {
+  opacity: 1;
+  border-color: var(--ink-color);
+}
+
+.play-button:focus-visible {
+  outline: 2px solid var(--ink-color);
+  outline-offset: 3px;
+}
+
+
+/* ===== 표지와 여는 애니메이션 ===== */
+.cover {
+  transform-origin: left center;  /* 왼쪽 세로선이 회전축 */
+  transform-style: preserve-3d;   /* 앞면/뒷면을 3D로 */
+  pointer-events: none;
+}
+
+.cover-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  backface-visibility: hidden;    /* 뒤집힌 면은 안 보이게 */
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.45));
+}
+
+.cover-back {
+  transform: rotateY(180deg);     /* 안쪽 면은 미리 뒤집어 둠 */
+}
+
+/* 회전하면서 어두워지고 밝아지는 음영 */
+.shade {
+  fill: #1c140a;
+}
+.shade-front { opacity: 0; }
+.shade-back  { opacity: 0.4; }
+
+.cast-shadow {
+  background: linear-gradient(to right, rgba(20, 12, 4, 0.5), transparent 75%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 움직이는 부분: 시간과 속도 곡선 */
+.diary,
+.cover {
+  transition: transform var(--open-duration) cubic-bezier(0.62, 0.02, 0.28, 1);
+}
+.shade-front {
+  transition: opacity calc(var(--open-duration) / 2);
+}
+.shade-back {
+  transition: opacity calc(var(--open-duration) / 2) calc(var(--open-duration) / 2);
+}
+
+/* JS가 .is-open을 붙이면 열린 상태로 바뀜 */
+.diary.is-open              { transform: translateX(var(--open-x)); }
+.diary.is-open .cover       { transform: rotateY(-180deg); }
+.diary.is-open .shade-front { opacity: 0.35; }
+.diary.is-open .shade-back  { opacity: 0; }
+.diary.is-open .cast-shadow { animation: cast-shadow var(--open-duration); }
+
+/* 그림자: 짙어졌다가 사라짐 */
+@keyframes cast-shadow {
+  0%   { opacity: 0; }
+  30%  { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+
+/* 움직임 줄이기 설정: 애니메이션 없이 바로 열림 */
+@media (prefers-reduced-motion: reduce) {
+  .diary,
+  .diary * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

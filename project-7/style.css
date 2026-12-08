@@ -116,15 +116,19 @@ body {
   pointer-events: none;
 }
 
+/* ===== 클립 사진 ===== */
 .paper-clip {
   position: absolute;
-  top: -2%;
-  right: 17%;
-  width: 5%;
+  top: -4%;
+  right: 12%;
+  width: 30%;
+  height: auto;
+  object-fit: contain;
   filter: drop-shadow(
     0.5px 1.5px 1px rgba(40, 30, 20, 0.35)
   );
   pointer-events: none;
+  user-select: none;
 }
 
 /* ===== 일기 입력 영역 ===== */

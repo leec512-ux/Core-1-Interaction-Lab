@@ -1,56 +1,110 @@
+/* ===== Settings ===== */
 :root {
-  --olive: #626b45;
-  --olive-light: #b9c196;
-  --ink-color: #2c2a27;
-  --sheet-color: #fcf9f1;
+  --bg-color: #626b45;           /* olive green background */
+  --olive: #626b45;              /* accent */
+  --olive-light: #b9c196;        /* pressed key */
+  --cover-color: #efe2c6;        /* cover: warm cream */
+  --cover-inner-color: #f2e7d1;
+  --back-color: #e9dbbe;
+  --sheet-color: #fcf9f1;        /* paper: light ivory */
+  --sheet-color-2: #f7f2e6;
+  --sheet-color-3: #f0e9da;
+  --ink-color: #2c2a27;          /* charcoal text */
+
+  --cover-grain: 0.26;           /* paper texture strength (0 ~ 1) */
+  --sheet-grain: 0.12;
+
+  --page-w: min(42vw, 62vh);     /* one page width */
+  --page-h: calc(var(--page-w) * 1.4);
 }
 
-* { box-sizing: border-box; }
+/* Small screens: one page per row */
+@media (max-width: 760px) {
+  :root {
+    --page-w: min(86vw, 520px);
+  }
+}
+
+
+/* ===== Layout ===== */
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  background: var(--olive);
+  background-color: var(--bg-color);
   color: var(--ink-color);
 }
 
-button, textarea {
-  font-family: "plunct", sans-serif;
-  font-weight: 400;
-  font-style: normal;
+.svg-defs {
+  position: absolute;
 }
 
 .desk {
   min-height: 100vh;
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
 }
 
-/* The closed cover stays clickable, with no opening animation. */
 .diary {
+  display: flex;
+}
+
+.page {
   position: relative;
-  width: min(440px, calc(100vw - 40px), 65svh);
-  aspect-ratio: 5 / 7;
-  container-type: inline-size;
+  width: var(--page-w);
+  height: var(--page-h);
+}
+
+/* SVG background fills the page */
+.page-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 22px rgba(30, 32, 15, 0.35));
+}
+
+@media (max-width: 760px) {
+  .diary {
+    flex-direction: column;
+    gap: 28px;
+  }
+  .page-right {
+    order: -1;   /* writing page first */
+  }
+}
+
+
+/* ===== Closed / open (no animation) ===== */
+.page-left {
+  display: none;
+}
+
+.diary.is-open .page-left {
+  display: block;
+}
+
+.diary.is-open .cover {
+  display: none;
 }
 
 .cover {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   padding: 0;
-  border: 0;
+  border: none;
   background: transparent;
   cursor: pointer;
-}
-
-.cover-photo {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 14px 22px rgba(30, 32, 15, 0.3));
 }
 
 .cover:focus-visible {
@@ -58,76 +112,112 @@ button, textarea {
   outline-offset: 6px;
 }
 
-.notebook-photo, .page { display: none; }
 
-/* Both pages sit on one photograph, preserving the rings and proportions. */
-.diary.is-open {
-  width: min(1280px, calc(100vw - 40px), 135svh);
-  min-width: 720px;
-  aspect-ratio: 3 / 2;
-}
+/* ===== Paper colors and texture ===== */
+.cover-color       { fill: var(--cover-color); }
+.cover-inner-color { fill: var(--cover-inner-color); }
+.back-color        { fill: var(--back-color); }
+.sheet-1           { fill: var(--sheet-color); }
+.sheet-2           { fill: var(--sheet-color-2); }
+.sheet-3           { fill: var(--sheet-color-3); }
 
-.diary.is-open .cover { display: none; }
+.cover-grain { opacity: var(--cover-grain); }
+.sheet-grain { opacity: var(--sheet-grain); }
 
-.diary.is-open .notebook-photo {
-  display: block;
+.clip {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: -4%;
+  right: 12%;
+  width: 30%;
+  height: auto;
   object-fit: contain;
+  filter: drop-shadow(0.5px 1.5px 1px rgba(40, 30, 20, 0.35));
   pointer-events: none;
   user-select: none;
 }
 
-.diary.is-open .page {
-  display: block;
+
+/* ===== Right page: diary writing ===== */
+.diary-text {
   position: absolute;
-  z-index: 1;
-}
+  top: 12%;
+  left: 11%;
+  right: 9%;
+  bottom: 15%;   /* leave room for the button */
+  width: 80%;
+  height: 73%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
 
-/* Leave the metal rings in the middle clear. */
-.page-left {
-  top: 19%;
-  left: 9.5%;
-  width: 33%;
-  bottom: 11%;
-}
-
-.page-right {
-  top: 19%;
-  left: 55%;
-  width: 31.5%;
-  bottom: 13%;
-}
-
-.guide, .writing {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.guide {
-  display: flex;
-  flex-direction: column;
   font-family: "plunct", sans-serif;
   font-weight: 400;
   font-style: normal;
+  font-size: clamp(15px, calc(var(--page-w) * 0.04), 21px);
+  line-height: 1.8;
+  color: var(--ink-color);
+  caret-color: var(--olive);
+}
+
+.play-button {
+  position: absolute;
+  left: 11%;
+  bottom: 5.5%;
+  padding: 0.35em 1em;
+  font-family: "plunct", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: clamp(12px, calc(var(--page-w) * 0.027), 14px);
+  letter-spacing: 0.08em;
+  color: var(--ink-color);
+  background: transparent;
+  border: 1px solid rgba(44, 42, 39, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.play-button:hover,
+.play-button.is-playing {
+  color: var(--olive);
+  border-color: var(--olive);
+}
+
+.play-button:focus-visible,
+.key:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 2px;
+}
+
+
+/* ===== Left page: piano guide ===== */
+.guide {
+  position: absolute;
+  top: 10%;
+  left: 14%;
+  right: 13%;
+  bottom: 9%;
+  display: flex;
+  flex-direction: column;
+  font-family: "plunct", sans-serif;
+  font-size: clamp(11px, calc(var(--page-w) * 0.026), 14px);
 }
 
 .guide-title {
-  margin: 0 0 0.6em;
+  margin: 0 0 1.2em;
+  font-size: 1.15em;
+  letter-spacing: 0.08em;
   color: var(--olive);
-  font-size: clamp(18px, 1.8cqw, 24px);
-  letter-spacing: 0.05em;
 }
 
-.piano {
-  display: grid;
-  gap: clamp(6px, 0.8cqw, 11px);
+/* one row = one octave */
+.octave {
+  display: flex;
+  margin-bottom: 0.9em;
 }
-
-.octave { display: flex; }
 
 .key-wrap {
   position: relative;
@@ -135,49 +225,54 @@ button, textarea {
 }
 
 .key {
-  padding: 0;
+  font-family: "plunct", sans-serif;
   cursor: pointer;
+  padding: 0;
 }
 
 .white-key {
+  width: 100%;
+  height: max(58px, calc(var(--page-w) * 0.14));
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: flex-end;
-  width: 100%;
-  height: clamp(43px, 6cqw, 78px);
-  padding-bottom: 3px;
-  color: var(--ink-color);
+  align-items: center;
+  padding-bottom: 0.4em;
   background: var(--sheet-color);
-  border: 1px solid rgba(44, 42, 39, 0.5);
-  border-radius: 0 0 3px 3px;
+  border: 1px solid rgba(44, 42, 39, 0.4);
+  border-radius: 0 0 4px 4px;
+  margin-right: -1px;
+  color: var(--ink-color);
 }
 
 .key-letter {
-  font-size: clamp(16px, 1.6cqw, 22px);
+  font-size: 1.25em;
   line-height: 1.1;
 }
 
 .key-note {
-  font-size: clamp(11px, 1cqw, 13px);
-  line-height: 1.1;
-  opacity: 0.7;
+  font-size: 0.75em;
+  opacity: 0.6;
 }
 
+/* black key sits on the line between two white keys */
 .black-key {
   position: absolute;
   top: 0;
   right: 0;
-  z-index: 2;
   width: 56%;
   height: 45%;
   transform: translateX(50%);
+  z-index: 2;
   background: var(--ink-color);
   border: 1px solid var(--ink-color);
   border-radius: 0 0 3px 3px;
 }
 
-.white-key.is-active { background: var(--olive-light); }
+/* lights up when the note plays */
+.white-key.is-active {
+  background: var(--olive-light);
+}
 
 .black-key.is-active {
   background: var(--olive);
@@ -185,71 +280,44 @@ button, textarea {
 }
 
 .now-playing {
-  min-height: 1.3em;
-  margin: 0.4em 0 0.5em;
-  font-size: clamp(14px, 1.3cqw, 17px);
-  letter-spacing: 0.05em;
+  margin: 0.4em 0 1.2em;
+  min-height: 1.5em;
+  font-size: 1.1em;
+  letter-spacing: 0.06em;
   color: var(--olive);
 }
 
 .how-to {
   margin: auto 0 0;
-  padding: 0.6em 0 0;
-  border-top: 1px solid rgba(98, 107, 69, 0.4);
+  padding: 1em 0 0;
   list-style: none;
-  font-size: clamp(14px, 1.2cqw, 16px);
-  line-height: 1.55;
+  border-top: 1px solid rgba(98, 107, 69, 0.35);
+  line-height: 1.7;
 }
 
-.diary-text {
-  position: absolute;
-  inset: 0 0 14%;
-  width: 100%;
-  height: 86%;
-  padding: 0;
-  border: 0;
-  outline: none;
-  resize: none;
-  background: transparent;
-  color: var(--ink-color);
-  caret-color: var(--olive);
-  font-size: clamp(18px, 1.9cqw, 25px);
-  line-height: 1.8;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
+@media (max-width: 760px) {
+  .guide {
+    top: 8%;
+    bottom: 6%;
+  }
 
-.diary-text::selection { background: #d8dfbd; }
+  .guide-title {
+    margin-bottom: 0.7em;
+  }
 
-.play-button {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  padding: 0.35em 1em;
-  color: var(--ink-color);
-  font-size: clamp(14px, 1.3cqw, 17px);
-  letter-spacing: 0.05em;
-  background: transparent;
-  border: 1px solid rgba(44, 42, 39, 0.5);
-  border-radius: 999px;
-  cursor: pointer;
-}
+  .octave {
+    margin-bottom: 0.6em;
+  }
 
-.play-button:hover, .play-button.is-playing {
-  color: var(--olive);
-  border-color: var(--olive);
-}
+  .white-key {
+    height: clamp(38px, calc(var(--page-w) * 0.14), 70px);
+  }
 
-.play-button:focus-visible, .key:focus-visible {
-  outline: 2px solid var(--olive);
-  outline-offset: 3px;
-}
+  .now-playing {
+    margin: 0.3em 0 0.7em;
+  }
 
-/* A small screen can scroll across the spread without shrinking the text. */
-@media (max-width: 759px) {
-  .desk:has(.diary.is-open) {
-    min-width: 760px;
-    justify-items: start;
+  .how-to {
+    padding-top: 0.7em;
   }
 }
-

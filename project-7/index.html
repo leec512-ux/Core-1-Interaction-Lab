@@ -1,41 +1,28 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Diary Instrument</title>
-
   <link rel="stylesheet" href="https://use.typekit.net/cbv0dib.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- 종이 모양과 질감 -->
+  <!-- Shapes and paper texture used by the SVGs below -->
   <svg class="svg-defs" width="0" height="0">
     <defs>
       <filter id="paper-grain">
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.2 0.9"
-          numOctaves="3"
-        />
-        <feColorMatrix
-          values="0 0 0 0 0.3
-                  0 0 0 0 0.22
-                  0 0 0 0 0.12
-                  -1.3 0 0 0 0.9"
-        />
+        <feTurbulence type="fractalNoise" baseFrequency="0.2 0.9" numOctaves="3"/>
+        <feColorMatrix values="0 0 0 0 0.3
+                               0 0 0 0 0.22
+                               0 0 0 0 0.12
+                               -1.3 0 0 0 0.9"/>
         <feComposite in2="SourceGraphic" operator="in"/>
       </filter>
 
       <filter id="sheet-shadow">
-        <feDropShadow
-          dx="0"
-          dy="0.8"
-          stdDeviation="0.8"
-          flood-color="#3c2810"
-          flood-opacity="0.25"
-        />
+        <feDropShadow dx="0" dy="0.8" stdDeviation="0.8" flood-color="#3c2810" flood-opacity="0.25"/>
       </filter>
 
       <linearGradient id="fold-shade">
@@ -43,143 +30,82 @@
         <stop offset="0.12" stop-color="#2a1c0c" stop-opacity="0"/>
       </linearGradient>
 
-      <path
-        id="back-shape"
-        d="M 4 0 H 478 Q 500 0 500 22
-           V 232 Q 500 244 512 246
-           Q 522 248 522 260
-           V 372 Q 522 384 512 386
-           Q 500 388 500 400
-           V 678 Q 500 700 478 700
-           H 4 Q 0 700 0 696
-           V 4 Q 0 0 4 0 Z"
-      />
+      <!-- Back panel: tab on the right -->
+      <path id="back-shape" d="M 4 0 H 478 Q 500 0 500 22 V 232 Q 500 244 512 246 Q 522 248 522 260
+        V 372 Q 522 384 512 386 Q 500 388 500 400 V 678 Q 500 700 478 700 H 4 Q 0 700 0 696 V 4 Q 0 0 4 0 Z"/>
 
-      <path
-        id="cover-shape"
-        d="M 0 2 Q 0 0 2 0
-           H 426 Q 468 0 468 42
-           V 236 Q 468 254 484 254
-           Q 496 254 496 270
-           V 678 Q 496 700 474 700
-           H 2 Q 0 700 0 698 Z"
-      />
+      <!-- Cover: narrow top, notch in the middle -->
+      <path id="cover-shape" d="M 0 2 Q 0 0 2 0 H 426 Q 468 0 468 42 V 236 Q 468 254 484 254
+        Q 496 254 496 270 V 678 Q 496 700 474 700 H 2 Q 0 700 0 698 Z"/>
     </defs>
   </svg>
 
-  <main class="stage">
+  <main class="desk">
     <div class="diary" id="diary">
 
-      <!-- 뒤판 -->
-      <svg class="layer back-folder" viewBox="0 0 500 700">
-        <use href="#back-shape" class="back-color"/>
-        <use
-          href="#back-shape"
-          class="grain cover-grain"
-          filter="url(#paper-grain)"
-        />
-        <use href="#back-shape" fill="url(#fold-shade)"/>
-      </svg>
-
-      <!-- 종이 묶음 -->
-      <div class="layer paper-stack" id="paper-stack" inert>
-        <svg class="sheets" viewBox="0 0 500 700">
-
-          <g transform="rotate(0.8 250 350)">
-            <rect
-              x="14" y="14"
-              width="478" height="680"
-              class="sheet-3"
-              filter="url(#sheet-shadow)"
-            />
-            <rect
-              x="14" y="14"
-              width="478" height="680"
-              class="grain sheet-grain"
-              filter="url(#paper-grain)"
-            />
-          </g>
-
-          <g transform="rotate(-0.5 250 350)">
-            <rect
-              x="12" y="10"
-              width="478" height="681"
-              class="sheet-2"
-              filter="url(#sheet-shadow)"
-            />
-            <rect
-              x="12" y="10"
-              width="478" height="681"
-              class="grain sheet-grain"
-              filter="url(#paper-grain)"
-            />
-          </g>
-
-          <rect
-            x="10" y="8"
-            width="478" height="680"
-            class="sheet-1"
-            filter="url(#sheet-shadow)"
-          />
-          <rect
-            x="10" y="8"
-            width="478" height="680"
-            class="grain sheet-grain"
-            filter="url(#paper-grain)"
-          />
-        </svg>
-
-        <!-- 클립 사진 -->
-        <img
-          src="clip.png"
-          class="paper-clip"
-          alt=""
-          aria-hidden="true"
-          draggable="false"
-        >
-
-        <textarea
-          id="diary-text"
-          class="diary-text"
-          aria-label="일기 쓰기"
-          spellcheck="false"
-        ></textarea>
-
-        <button
-          type="button"
-          id="play-button"
-          class="play-button"
-        >▶ Play</button>
-      </div>
-
-      <div class="layer cast-shadow"></div>
-
-      <!-- 닫힌 표지와 펼친 표지 -->
-      <div class="layer cover" id="cover">
-        <svg class="cover-face cover-front" viewBox="0 0 500 700">
-          <use href="#cover-shape" class="cover-color"/>
-          <use
-            href="#cover-shape"
-            class="grain cover-grain"
-            filter="url(#paper-grain)"
-          />
-          <use href="#cover-shape" fill="url(#fold-shade)"/>
-          <use href="#cover-shape" class="shade shade-front"/>
-        </svg>
-
-        <svg class="cover-face cover-back" viewBox="0 0 500 700">
+      <!-- LEFT PAGE: inside of the cover + piano guide -->
+      <section class="page page-left" aria-label="Piano guide">
+        <svg class="page-bg" viewBox="0 0 500 700">
+          <!-- same cover shape, flipped left-right -->
           <g transform="translate(500 0) scale(-1 1)">
             <use href="#cover-shape" class="cover-inner-color"/>
-            <use
-              href="#cover-shape"
-              class="grain cover-grain"
-              filter="url(#paper-grain)"
-            />
+            <use href="#cover-shape" class="grain cover-grain" filter="url(#paper-grain)"/>
             <use href="#cover-shape" fill="url(#fold-shade)"/>
-            <use href="#cover-shape" class="shade shade-back"/>
+          </g>
+          <g transform="rotate(-0.6 250 350)">
+            <rect x="40" y="36" width="420" height="628" class="sheet-1" filter="url(#sheet-shadow)"/>
+            <rect x="40" y="36" width="420" height="628" class="grain sheet-grain" filter="url(#paper-grain)"/>
           </g>
         </svg>
-      </div>
+
+        <div class="guide">
+          <p class="guide-title">Diary Instrument</p>
+          <!-- piano keys are made in script.js -->
+          <div class="piano" id="piano"></div>
+          <p class="now-playing" id="now-playing">&nbsp;</p>
+          <ul class="how-to">
+            <li>Type A–Z in your diary to play a note.</li>
+            <li>Click any piano key to try a sound.</li>
+            <li>Press Play to hear your whole diary.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- RIGHT PAGE: papers for writing + the cover on top -->
+      <section class="page page-right">
+        <svg class="page-bg" viewBox="0 0 500 700">
+          <use href="#back-shape" class="back-color"/>
+          <use href="#back-shape" class="grain cover-grain" filter="url(#paper-grain)"/>
+          <use href="#back-shape" fill="url(#fold-shade)"/>
+          <g transform="rotate(0.8 250 350)">
+            <rect x="14" y="14" width="478" height="680" class="sheet-3" filter="url(#sheet-shadow)"/>
+            <rect x="14" y="14" width="478" height="680" class="grain sheet-grain" filter="url(#paper-grain)"/>
+          </g>
+          <g transform="rotate(-0.5 250 350)">
+            <rect x="12" y="10" width="478" height="681" class="sheet-2" filter="url(#sheet-shadow)"/>
+            <rect x="12" y="10" width="478" height="681" class="grain sheet-grain" filter="url(#paper-grain)"/>
+          </g>
+          <rect x="10" y="8" width="478" height="680" class="sheet-1" filter="url(#sheet-shadow)"/>
+          <rect x="10" y="8" width="478" height="680" class="grain sheet-grain" filter="url(#paper-grain)"/>
+        </svg>
+
+        <img class="clip" src="clip.png" alt="" width="1517" height="1037" draggable="false">
+
+        <!-- inert = can't be used until the diary is open -->
+        <div class="writing" id="writing" inert>
+          <textarea id="diary-text" class="diary-text" aria-label="Write your diary" spellcheck="false"></textarea>
+          <button type="button" id="play-button" class="play-button">▶ Play</button>
+        </div>
+
+        <!-- COVER: click to open -->
+        <button type="button" class="cover" id="cover" aria-label="Open the diary">
+          <svg class="page-bg" viewBox="0 0 500 700">
+            <use href="#cover-shape" class="cover-color"/>
+            <use href="#cover-shape" class="grain cover-grain" filter="url(#paper-grain)"/>
+            <use href="#cover-shape" fill="url(#fold-shade)"/>
+          </svg>
+        </button>
+      </section>
 
     </div>
   </main>

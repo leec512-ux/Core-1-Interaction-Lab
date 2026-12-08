@@ -1,183 +1,179 @@
-/* ===== 설정값 ===== */
+/* ===== Settings ===== */
 :root {
-  --bg-color: #626b45;
-
-  --cover-color: #efe2c6;
+  --bg-color: #626b45;           /* olive green background */
+  --olive: #626b45;              /* accent */
+  --olive-light: #b9c196;        /* pressed key */
+  --cover-color: #efe2c6;        /* cover: warm cream */
   --cover-inner-color: #f2e7d1;
   --back-color: #e9dbbe;
-  --sheet-color: #fcf9f1;
+  --sheet-color: #fcf9f1;        /* paper: light ivory */
   --sheet-color-2: #f7f2e6;
   --sheet-color-3: #f0e9da;
-  --ink-color: #2c2a27;
+  --ink-color: #2c2a27;          /* charcoal text */
 
-  /* 종이 질감 강도 */
-  --cover-grain: 0.26;
+  --cover-grain: 0.26;           /* paper texture strength (0 ~ 1) */
   --sheet-grain: 0.12;
 
-  /* 한 페이지 크기 */
-  --page-w: min(40vw, 60vh);
+  --page-w: min(42vw, 62vh);     /* one page width */
   --page-h: calc(var(--page-w) * 1.4);
-
-  --closed-x: -25%;
-  --open-x: 0%;
 }
 
-@media (max-width: 720px) {
+/* Small screens: one page per row */
+@media (max-width: 760px) {
   :root {
-    --page-w: min(86vw, 58vh);
-    --open-x: -25%;
+    --page-w: min(86vw, 520px);
   }
 }
 
-/* ===== 기본 레이아웃 ===== */
+
+/* ===== Layout ===== */
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: var(--bg-color);
-  overflow: hidden;
+  background-color: var(--bg-color);
+  color: var(--ink-color);
 }
 
 .svg-defs {
   position: absolute;
 }
 
-.stage {
-  position: relative;
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
+.desk {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
 }
 
 .diary {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--page-w) * 2);
-  height: var(--page-h);
-  margin-left: calc(var(--page-w) * -1);
-  margin-top: calc(var(--page-h) / -2);
-  transform: translateX(var(--closed-x));
+  display: flex;
 }
 
-.layer {
+.page {
+  position: relative;
+  width: var(--page-w);
+  height: var(--page-h);
+}
+
+/* SVG background fills the page */
+.page-bg {
   position: absolute;
   top: 0;
-  left: 50%;
-  width: 50%;
-  height: 100%;
-  overflow: visible;
-}
-
-/* ===== 종이 색과 질감 ===== */
-.cover-color {
-  fill: var(--cover-color);
-}
-
-.cover-inner-color {
-  fill: var(--cover-inner-color);
-}
-
-.back-color {
-  fill: var(--back-color);
-}
-
-.sheet-1 {
-  fill: var(--sheet-color);
-}
-
-.sheet-2 {
-  fill: var(--sheet-color-2);
-}
-
-.sheet-3 {
-  fill: var(--sheet-color-3);
-}
-
-.cover-grain {
-  opacity: var(--cover-grain);
-}
-
-.sheet-grain {
-  opacity: var(--sheet-grain);
-}
-
-.back-folder {
-  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.6));
-}
-
-.sheets {
-  position: absolute;
+  left: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
   pointer-events: none;
+  filter: drop-shadow(0 14px 22px rgba(30, 32, 15, 0.35));
 }
 
-/* ===== 클립 사진 ===== */
-.paper-clip {
+@media (max-width: 760px) {
+  .diary {
+    flex-direction: column;
+    gap: 28px;
+  }
+  .page-right {
+    order: -1;   /* writing page first */
+  }
+}
+
+
+/* ===== Closed / open (no animation) ===== */
+.page-left {
+  display: none;
+}
+
+.diary.is-open .page-left {
+  display: block;
+}
+
+.diary.is-open .cover {
+  display: none;
+}
+
+.cover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cover:focus-visible {
+  outline: 3px solid var(--sheet-color);
+  outline-offset: 6px;
+}
+
+
+/* ===== Paper colors and texture ===== */
+.cover-color       { fill: var(--cover-color); }
+.cover-inner-color { fill: var(--cover-inner-color); }
+.back-color        { fill: var(--back-color); }
+.sheet-1           { fill: var(--sheet-color); }
+.sheet-2           { fill: var(--sheet-color-2); }
+.sheet-3           { fill: var(--sheet-color-3); }
+
+.cover-grain { opacity: var(--cover-grain); }
+.sheet-grain { opacity: var(--sheet-grain); }
+
+.clip {
   position: absolute;
   top: -4%;
   right: 12%;
   width: 30%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(
-    0.5px 1.5px 1px rgba(40, 30, 20, 0.35)
-  );
+  filter: drop-shadow(0.5px 1.5px 1px rgba(40, 30, 20, 0.35));
   pointer-events: none;
   user-select: none;
 }
 
-/* ===== 일기 입력 영역 ===== */
+
+/* ===== Right page: diary writing ===== */
 .diary-text {
   position: absolute;
   top: 12%;
   left: 11%;
   right: 9%;
-  bottom: 15%;
+  bottom: 15%;   /* leave room for the button */
+  width: 80%;
+  height: 73%;
   padding: 0;
   border: none;
   outline: none;
   background: transparent;
   resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
 
   font-family: "plunct", sans-serif;
   font-weight: 400;
   font-style: normal;
-  font-size: clamp(
-    15px,
-    calc(var(--page-w) * 0.04),
-    21px
-  );
+  font-size: clamp(15px, calc(var(--page-w) * 0.04), 21px);
   line-height: 1.8;
   color: var(--ink-color);
-  caret-color: var(--ink-color);
-  overflow-y: auto;
-  scrollbar-width: thin;
+  caret-color: var(--olive);
 }
 
-/* ===== Play / Stop 버튼 ===== */
 .play-button {
   position: absolute;
   left: 11%;
   bottom: 5.5%;
   padding: 0.35em 1em;
-
   font-family: "plunct", sans-serif;
   font-weight: 400;
   font-style: normal;
-  font-size: clamp(
-    12px,
-    calc(var(--page-w) * 0.027),
-    14px
-  );
+  font-size: clamp(12px, calc(var(--page-w) * 0.027), 14px);
   letter-spacing: 0.08em;
   color: var(--ink-color);
-  opacity: 0.75;
-
   background: transparent;
   border: 1px solid rgba(44, 42, 39, 0.35);
   border-radius: 999px;
@@ -186,55 +182,142 @@ body {
 
 .play-button:hover,
 .play-button.is-playing {
-  opacity: 1;
-  border-color: var(--ink-color);
+  color: var(--olive);
+  border-color: var(--olive);
 }
 
-.play-button:focus-visible {
-  outline: 2px solid var(--ink-color);
-  outline-offset: 3px;
+.play-button:focus-visible,
+.key:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 2px;
 }
 
-/* ===== 클릭하면 바로 펼치기 ===== */
-.cover {
-  cursor: pointer;
-  pointer-events: auto;
-}
 
-.cover:focus-visible {
-  outline: 2px solid var(--cover-color);
-  outline-offset: 6px;
-}
-
-.cover-face {
+/* ===== Left page: piano guide ===== */
+.guide {
   position: absolute;
+  top: 10%;
+  left: 14%;
+  right: 13%;
+  bottom: 9%;
+  display: flex;
+  flex-direction: column;
+  font-family: "plunct", sans-serif;
+  font-size: clamp(11px, calc(var(--page-w) * 0.026), 14px);
+}
+
+.guide-title {
+  margin: 0 0 1.2em;
+  font-size: 1.15em;
+  letter-spacing: 0.08em;
+  color: var(--olive);
+}
+
+/* one row = one octave */
+.octave {
+  display: flex;
+  margin-bottom: 0.9em;
+}
+
+.key-wrap {
+  position: relative;
+  width: calc(100% / 7);
+}
+
+.key {
+  font-family: "plunct", sans-serif;
+  cursor: pointer;
+  padding: 0;
+}
+
+.white-key {
   width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(
-    0 12px 22px rgba(0, 0, 0, 0.45)
-  );
+  height: max(58px, calc(var(--page-w) * 0.14));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 0.4em;
+  background: var(--sheet-color);
+  border: 1px solid rgba(44, 42, 39, 0.4);
+  border-radius: 0 0 4px 4px;
+  margin-right: -1px;
+  color: var(--ink-color);
 }
 
-.cover-back,
-.shade,
-.cast-shadow {
-  display: none;
+.key-letter {
+  font-size: 1.25em;
+  line-height: 1.1;
 }
 
-.diary.is-open {
-  transform: translateX(var(--open-x));
+.key-note {
+  font-size: 0.75em;
+  opacity: 0.6;
 }
 
-.diary.is-open .cover {
-  transform: translateX(-100%);
-  pointer-events: none;
+/* black key sits on the line between two white keys */
+.black-key {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 56%;
+  height: 45%;
+  transform: translateX(50%);
+  z-index: 2;
+  background: var(--ink-color);
+  border: 1px solid var(--ink-color);
+  border-radius: 0 0 3px 3px;
 }
 
-.diary.is-open .cover-front {
-  display: none;
+/* lights up when the note plays */
+.white-key.is-active {
+  background: var(--olive-light);
 }
 
-.diary.is-open .cover-back {
-  display: block;
+.black-key.is-active {
+  background: var(--olive);
+  border-color: var(--olive);
+}
+
+.now-playing {
+  margin: 0.4em 0 1.2em;
+  min-height: 1.5em;
+  font-size: 1.1em;
+  letter-spacing: 0.06em;
+  color: var(--olive);
+}
+
+.how-to {
+  margin: auto 0 0;
+  padding: 1em 0 0;
+  list-style: none;
+  border-top: 1px solid rgba(98, 107, 69, 0.35);
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .guide {
+    top: 8%;
+    bottom: 6%;
+  }
+
+  .guide-title {
+    margin-bottom: 0.7em;
+  }
+
+  .octave {
+    margin-bottom: 0.6em;
+  }
+
+  .white-key {
+    height: clamp(38px, calc(var(--page-w) * 0.14), 70px);
+  }
+
+  .now-playing {
+    margin: 0.3em 0 0.7em;
+  }
+
+  .how-to {
+    padding-top: 0.7em;
+  }
 }

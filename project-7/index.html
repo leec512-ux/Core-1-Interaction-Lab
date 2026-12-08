@@ -4,104 +4,177 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Diary Instrument</title>
+
   <link rel="stylesheet" href="https://use.typekit.net/cbv0dib.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- 여러 번 쓰는 모양과 효과를 한 곳에 정의 -->
+  <!-- 종이 모양과 질감 -->
   <svg class="svg-defs" width="0" height="0">
     <defs>
-      <!-- 종이 질감 (노이즈) -->
       <filter id="paper-grain">
-        <feTurbulence type="fractalNoise" baseFrequency="0.2 0.9" numOctaves="3"/>
-        <feColorMatrix values="0 0 0 0 0.3
-                               0 0 0 0 0.22
-                               0 0 0 0 0.12
-                               -1.3 0 0 0 0.9"/>
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.2 0.9"
+          numOctaves="3"
+        />
+        <feColorMatrix
+          values="0 0 0 0 0.3
+                  0 0 0 0 0.22
+                  0 0 0 0 0.12
+                  -1.3 0 0 0 0.9"
+        />
         <feComposite in2="SourceGraphic" operator="in"/>
       </filter>
 
-      <!-- 종이 사이의 얇은 그림자 -->
       <filter id="sheet-shadow">
-        <feDropShadow dx="0" dy="0.8" stdDeviation="0.8" flood-color="#3c2810" flood-opacity="0.25"/>
+        <feDropShadow
+          dx="0"
+          dy="0.8"
+          stdDeviation="0.8"
+          flood-color="#3c2810"
+          flood-opacity="0.25"
+        />
       </filter>
 
-      <!-- 접히는 부분의 음영 -->
       <linearGradient id="fold-shade">
         <stop offset="0" stop-color="#2a1c0c" stop-opacity="0.28"/>
         <stop offset="0.12" stop-color="#2a1c0c" stop-opacity="0"/>
       </linearGradient>
 
-      <!-- 금속 클립 색 -->
-      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#f5f5f3"/>
-        <stop offset="0.5" stop-color="#9fa1a4"/>
-        <stop offset="1" stop-color="#e9e9e7"/>
-      </linearGradient>
+      <path
+        id="back-shape"
+        d="M 4 0 H 478 Q 500 0 500 22
+           V 232 Q 500 244 512 246
+           Q 522 248 522 260
+           V 372 Q 522 384 512 386
+           Q 500 388 500 400
+           V 678 Q 500 700 478 700
+           H 4 Q 0 700 0 696
+           V 4 Q 0 0 4 0 Z"
+      />
 
-      <!-- 뒤판 모양: 오른쪽에 탭 -->
-      <path id="back-shape" d="M 4 0 H 478 Q 500 0 500 22 V 232 Q 500 244 512 246 Q 522 248 522 260
-        V 372 Q 522 384 512 386 Q 500 388 500 400 V 678 Q 500 700 478 700 H 4 Q 0 700 0 696 V 4 Q 0 0 4 0 Z"/>
-
-      <!-- 표지 모양: 위는 좁고, 중간에 파인 부분 -->
-      <path id="cover-shape" d="M 0 2 Q 0 0 2 0 H 426 Q 468 0 468 42 V 236 Q 468 254 484 254
-        Q 496 254 496 270 V 678 Q 496 700 474 700 H 2 Q 0 700 0 698 Z"/>
+      <path
+        id="cover-shape"
+        d="M 0 2 Q 0 0 2 0
+           H 426 Q 468 0 468 42
+           V 236 Q 468 254 484 254
+           Q 496 254 496 270
+           V 678 Q 496 700 474 700
+           H 2 Q 0 700 0 698 Z"
+      />
     </defs>
   </svg>
 
   <main class="stage">
     <div class="diary" id="diary">
 
-      <!-- 1. 뒤판 -->
+      <!-- 뒤판 -->
       <svg class="layer back-folder" viewBox="0 0 500 700">
         <use href="#back-shape" class="back-color"/>
-        <use href="#back-shape" class="grain cover-grain" filter="url(#paper-grain)"/>
+        <use
+          href="#back-shape"
+          class="grain cover-grain"
+          filter="url(#paper-grain)"
+        />
         <use href="#back-shape" fill="url(#fold-shade)"/>
       </svg>
 
-      <!-- 2. 종이 묶음 (열리기 전에는 inert로 조작 막기) -->
+      <!-- 종이 묶음 -->
       <div class="layer paper-stack" id="paper-stack" inert>
         <svg class="sheets" viewBox="0 0 500 700">
+
           <g transform="rotate(0.8 250 350)">
-            <rect x="14" y="14" width="478" height="680" class="sheet-3" filter="url(#sheet-shadow)"/>
-            <rect x="14" y="14" width="478" height="680" class="grain sheet-grain" filter="url(#paper-grain)"/>
+            <rect
+              x="14" y="14"
+              width="478" height="680"
+              class="sheet-3"
+              filter="url(#sheet-shadow)"
+            />
+            <rect
+              x="14" y="14"
+              width="478" height="680"
+              class="grain sheet-grain"
+              filter="url(#paper-grain)"
+            />
           </g>
+
           <g transform="rotate(-0.5 250 350)">
-            <rect x="12" y="10" width="478" height="681" class="sheet-2" filter="url(#sheet-shadow)"/>
-            <rect x="12" y="10" width="478" height="681" class="grain sheet-grain" filter="url(#paper-grain)"/>
+            <rect
+              x="12" y="10"
+              width="478" height="681"
+              class="sheet-2"
+              filter="url(#sheet-shadow)"
+            />
+            <rect
+              x="12" y="10"
+              width="478" height="681"
+              class="grain sheet-grain"
+              filter="url(#paper-grain)"
+            />
           </g>
-          <rect x="10" y="8" width="478" height="680" class="sheet-1" filter="url(#sheet-shadow)"/>
-          <rect x="10" y="8" width="478" height="680" class="grain sheet-grain" filter="url(#paper-grain)"/>
+
+          <rect
+            x="10" y="8"
+            width="478" height="680"
+            class="sheet-1"
+            filter="url(#sheet-shadow)"
+          />
+          <rect
+            x="10" y="8"
+            width="478" height="680"
+            class="grain sheet-grain"
+            filter="url(#paper-grain)"
+          />
         </svg>
 
-        <!-- 금속 클립 -->
-        <svg class="paper-clip" viewBox="0 0 26 76">
-          <path d="M 8 16 V 54 A 5 5 0 0 0 18 54 V 9 A 8 8 0 0 0 2 9 V 60 A 11 11 0 0 0 24 60 V 20"
-            fill="none" stroke="url(#metal)" stroke-width="2.2" stroke-linecap="round"/>
-        </svg>
+        <!-- 클립 사진 -->
+        <img
+          src="clip.png"
+          class="paper-clip"
+          alt=""
+          aria-hidden="true"
+          draggable="false"
+        >
 
-        <textarea id="diary-text" class="diary-text" aria-label="일기 쓰기" spellcheck="false"></textarea>
-        <button type="button" id="play-button" class="play-button">▶ Play</button>
+        <textarea
+          id="diary-text"
+          class="diary-text"
+          aria-label="일기 쓰기"
+          spellcheck="false"
+        ></textarea>
+
+        <button
+          type="button"
+          id="play-button"
+          class="play-button"
+        >▶ Play</button>
       </div>
 
-      <!-- 3. 표지가 종이에 드리우는 그림자 -->
       <div class="layer cast-shadow"></div>
 
-      <!-- 4. 표지 (앞면 + 안쪽 면) -->
+      <!-- 닫힌 표지와 펼친 표지 -->
       <div class="layer cover" id="cover">
         <svg class="cover-face cover-front" viewBox="0 0 500 700">
           <use href="#cover-shape" class="cover-color"/>
-          <use href="#cover-shape" class="grain cover-grain" filter="url(#paper-grain)"/>
+          <use
+            href="#cover-shape"
+            class="grain cover-grain"
+            filter="url(#paper-grain)"
+          />
           <use href="#cover-shape" fill="url(#fold-shade)"/>
           <use href="#cover-shape" class="shade shade-front"/>
         </svg>
 
-        <!-- 안쪽 면: 같은 모양을 좌우로 뒤집어서 사용 -->
         <svg class="cover-face cover-back" viewBox="0 0 500 700">
           <g transform="translate(500 0) scale(-1 1)">
             <use href="#cover-shape" class="cover-inner-color"/>
-            <use href="#cover-shape" class="grain cover-grain" filter="url(#paper-grain)"/>
+            <use
+              href="#cover-shape"
+              class="grain cover-grain"
+              filter="url(#paper-grain)"
+            />
             <use href="#cover-shape" fill="url(#fold-shade)"/>
             <use href="#cover-shape" class="shade shade-back"/>
           </g>
